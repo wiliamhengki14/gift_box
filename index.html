@@ -1241,21 +1241,6 @@
       background: rgba(255, 255, 255, 0.28);
     }
 
-    .yt-helper-note {
-      font-size: 0.76rem;
-      line-height: 1.45;
-      color: rgba(255, 224, 245, 0.86);
-      background: rgba(25, 0, 20, 0.45);
-      border: 1px solid rgba(255, 190, 235, 0.25);
-      border-radius: 10px;
-      padding: 8px 12px;
-      display: none;
-    }
-
-    .yt-helper-note.visible {
-      display: block;
-    }
-
     .retro-appliances {
       display: flex;
       align-items: flex-end;
@@ -1804,13 +1789,20 @@
         gap: 18px 14px;
       }
 
+      .gallery-stage,
+      .gift-stage {
+        flex-shrink: 0;
+      }
+
       .moment-stage {
         flex-direction: column;
+        flex-shrink: 0;
         padding: 76px 20px 96px;
         gap: 118px;
       }
 
       .letter-column {
+        flex: none;
         transform: rotate(-1.5deg);
         width: 100%;
         max-width: 480px;
@@ -1836,20 +1828,23 @@
 
       .playlist-stage {
         flex-direction: column;
-        padding: 76px 18px 72px;
-        gap: 30px;
+        flex-shrink: 0;
+        padding: 76px 18px 88px;
+        gap: 32px;
       }
 
       .playlist-left {
+        flex: none;
         width: 100%;
         max-width: 520px;
       }
 
       .playlist-right {
+        flex: none;
         width: 100%;
         max-width: 340px;
-        height: 310px;
-        margin: 0 auto;
+        height: 320px;
+        margin: 8px auto 0;
       }
 
       .pl-frame-1 { width: 44%; height: 50%; top: 0; left: 2%; padding: 8px; }
@@ -2146,10 +2141,14 @@
       }
 
       /* Halaman 5: Playlist */
+      #page-5 {
+        padding-bottom: max(96px, calc(env(safe-area-inset-bottom) + 84px));
+      }
+
       .playlist-stage {
         width: 100%;
         padding: 10px 2px 30px;
-        gap: 24px;
+        gap: 28px;
       }
 
       .yt-box {
@@ -2166,8 +2165,10 @@
       .retro-tv-svg { width: 102px; }
 
       .playlist-right {
+        flex: none;
         max-width: 320px;
-        height: 280px;
+        height: 290px;
+        margin-top: 6px;
       }
 
       /* Halaman 6: Gift */
@@ -2628,7 +2629,6 @@
           <div class="yt-actions-row">
             <a id="yt-open-link" class="yt-open-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Buka di YouTube ↗</a>
           </div>
-          <p id="yt-helper-note" class="yt-helper-note"></p>
 
           <div class="retro-appliances">
             <!-- Boombox / Radio Retro -->
@@ -2788,7 +2788,7 @@
         { src: "./images/momen2.jpeg", caption: "Momen 2" },
         { src: "./images/momen3.jpeg", caption: "Momen 3" },
         { src: "./images/momen4.jpeg", caption: "Momen 4" },
-        { src: "./images/momen5.jpeg", caption: "Momen 5" },
+        { src: "./images/momen9.jpeg", caption: "Momen 5" },
         { src: "./images/momen6.jpeg", caption: "Momen 6" },
         { src: "./images/momen7.jpeg", caption: "Momen 7" },
         { src: "./images/momen8.jpeg", caption: "Momen 8" }
@@ -3439,21 +3439,12 @@
     function muatYouTube() {
       const container = document.getElementById("yt-container");
       const openLink = document.getElementById("yt-open-link");
-      const helperNote = document.getElementById("yt-helper-note");
       const id = ambilIdYouTube(CONFIG.youtubeLink);
 
       if (id) {
         container.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?rel=0&playsinline=1" title="YouTube Playlist" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
         openLink.href = `https://www.youtube.com/watch?v=${id}`;
         openLink.style.display = "inline-block";
-
-        if (window.location.protocol === "file:") {
-          helperNote.textContent = "Catatan: File dibuka langsung (file://), sehingga YouTube dapat memblokir embed dan menampilkan 'Video ini tidak tersedia'. Jalankan lewat Live Server / hosting (http/https), atau gunakan tombol 'Buka di YouTube'.";
-          helperNote.classList.add("visible");
-        } else {
-          helperNote.textContent = "Jika muncul 'Video ini tidak tersedia', biasanya pemilik lagu membatasi fitur embed untuk MV resmi. Kamu bisa ganti link di CONFIG.youtubeLink ke versi lyric/audio.";
-          helperNote.classList.add("visible");
-        }
       } else {
         container.innerHTML = `
           <div class="yt-placeholder">
@@ -3461,7 +3452,6 @@
             <p>Tempel link YouTube lagu favorit kalian di <code>CONFIG.youtubeLink</code> pada kode <code>index.html</code>.</p>
           </div>`;
         openLink.style.display = "none";
-        helperNote.classList.remove("visible");
       }
     }
 
