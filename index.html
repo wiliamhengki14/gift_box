@@ -2730,7 +2730,7 @@
     // =========================================================================
     const CONFIG = {
       namaPenerima: "Sayangku",
-      tanggalSpesial: "28.12.26",
+      tanggalSpesial: "24.12.26",
       pesanSurat: "Selamat ulang tahun, Sayang. Di hari spesialmu ini, aku cuma mau bilang terima kasih karena sudah lahir ke dunia dan membawa begitu banyak kebahagiaan ke hidupku. Kamu adalah hal terindah yang pernah hadir dalam hidupku, dan aku berharap bisa terus merayakan hari-hari bahagiamu di tahun-tahun berikutnya. I love you so much, kini dan nanti.",
       judulHadiah: "Kejutan Spesial Untukmu",
       pesanHadiah: "Semoga di usia yang baru ini kamu selalu sehat, bahagia, dan semua impianmu tercapai. Ini ada beberapa kupon spesial yang bisa kamu klaim kapan saja bareng aku!",
@@ -3089,9 +3089,16 @@
       const fromEl = document.getElementById(currentPage);
       const toEl = document.getElementById(targetId);
 
-      // Hentikan YouTube jika keluar dari halaman 5 (musik latar tetap menyala)
-      if (currentPage === "page-5") {
+      // Hentikan YouTube & lanjutkan musik latar jika keluar dari halaman 5
+      const leavingPlaylist = currentPage === "page-5";
+      if (leavingPlaylist) {
         hapusYouTube();
+      }
+
+      // Jeda musik latar otomatis saat masuk halaman Playlist
+      if (targetId === "page-5" && isMusicPlaying) {
+        wasPlayingBeforePlaylist = true;
+        stopMusik(false);
       }
 
       const eksekusi = () => {
@@ -3107,6 +3114,10 @@
 
           if (targetId === "page-4") mulaiKetikSurat();
           if (targetId === "page-5") muatYouTube();
+          if (leavingPlaylist && targetId !== "page-5" && wasPlayingBeforePlaylist && !userPausedMusic) {
+            wasPlayingBeforePlaylist = false;
+            mulaiMusik();
+          }
         }, pakaiFlash ? 60 : 240);
       };
 
@@ -3198,6 +3209,7 @@
 
     let isMusicPlaying = false;
     let userPausedMusic = false;
+    let wasPlayingBeforePlaylist = false;
     let loadedAudioPath = "";
     let audioCtx = null;
     let melodyTimer = null;
@@ -3296,6 +3308,7 @@
     function stopMusik(manual = true) {
       if (manual) {
         userPausedMusic = true;
+        wasPlayingBeforePlaylist = false;
       }
       bgAudio.pause();
       clearInterval(melodyTimer);
@@ -3303,7 +3316,7 @@
     }
 
     function cobaUnlockAutoplay(e) {
-      if (userPausedMusic || isMusicPlaying) return;
+      if (userPausedMusic || isMusicPlaying || currentPage === "page-5") return;
       if (e && e.target && e.target.closest("#floating-music-pill, #btn-vinyl-play")) return;
       mulaiMusik(true);
     }
@@ -3367,7 +3380,7 @@
           helperNote.textContent = "Catatan: File dibuka langsung (file://), sehingga YouTube dapat memblokir embed dan menampilkan 'Video ini tidak tersedia'. Jalankan lewat Live Server / hosting (http/https), atau gunakan tombol 'Buka di YouTube'.";
           helperNote.classList.add("visible");
         } else {
-          // helperNote.textContent = "Jika muncul 'Video ini tidak tersedia', biasanya pemilik lagu membatasi fitur embed untuk MV resmi. Kamu bisa ganti link di CONFIG.youtubeLink ke versi lyric/audio.";
+          helperNote.textContent = "Jika muncul 'Video ini tidak tersedia', biasanya pemilik lagu membatasi fitur embed untuk MV resmi. Kamu bisa ganti link di CONFIG.youtubeLink ke versi lyric/audio.";
           helperNote.classList.add("visible");
         }
       } else {
