@@ -969,9 +969,9 @@
 
     .moment-rose-left {
       position: absolute;
-      left: -52px;
-      top: 52px;
-      width: 118px;
+      left: -72px;
+      top: 10px;
+      width: 96px;
       z-index: 8;
       pointer-events: none;
       filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.42));
@@ -1492,6 +1492,35 @@
       transform: scale(1) rotate(-12deg);
     }
 
+    .gift-email-status {
+      min-height: 22px;
+      margin-top: 16px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: rgba(255, 240, 250, 0.92);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 210, 242, 0.35);
+      border-radius: 12px;
+      padding: 8px 14px;
+      display: none;
+    }
+
+    .gift-email-status.visible {
+      display: block;
+    }
+
+    .gift-email-status.success {
+      border-color: rgba(77, 255, 43, 0.65);
+      color: #d9ffd0;
+      background: rgba(22, 65, 18, 0.42);
+    }
+
+    .gift-email-status.error {
+      border-color: rgba(255, 145, 165, 0.7);
+      color: #ffd6de;
+      background: rgba(85, 14, 30, 0.48);
+    }
+
     .btn-restart {
       font-size: 0.85rem;
       font-weight: 500;
@@ -1787,7 +1816,7 @@
         max-width: 480px;
       }
 
-      .moment-rose-left { left: -18px; top: 38px; width: 78px; }
+      .moment-rose-left { left: auto; right: -4px; top: -8px; width: 70px; }
       .moment-rose-right { right: -22px; top: -18px; width: 82px; }
       .vinyl-player-wrap {
         left: 50%;
@@ -2057,17 +2086,18 @@
       /* Halaman 4: Surat + Vinyl + Bingkai Emas */
       .moment-stage {
         width: 100%;
-        padding: 12px 6px 36px;
-        gap: 112px;
+        padding: 16px 6px 36px;
+        gap: 132px;
       }
 
       .letter-recipient {
         font-size: 2.5rem;
         margin-left: 8px;
+        padding-right: 60px;
       }
 
       .letter-paper {
-        padding: 24px 20px 52px;
+        padding: 26px 20px 64px;
         min-height: 220px;
       }
 
@@ -2079,35 +2109,35 @@
 
       .letter-tap-note {
         right: 18px;
-        bottom: 12px;
+        bottom: 18px;
         font-size: 0.68rem;
       }
 
-      .moment-rose-left { left: -12px; top: 34px; width: 64px; }
+      .moment-rose-left { left: auto; right: -2px; top: -6px; width: 58px; }
       .moment-rose-right { right: -16px; top: -16px; width: 68px; }
 
       .vinyl-player-wrap {
-        width: 128px;
-        height: 128px;
+        width: 124px;
+        height: 124px;
         margin-left: -112px;
-        bottom: -78px;
+        bottom: -96px;
       }
 
       .vinyl-controls {
-        width: 64px;
-        height: 64px;
+        width: 62px;
+        height: 62px;
         gap: 4px;
       }
 
       .vinyl-label-text {
         font-size: 0.56rem;
-        bottom: 16px;
+        bottom: 15px;
       }
 
       .moment-camera-deco {
-        width: 98px;
-        margin-right: -122px;
-        bottom: -64px;
+        width: 96px;
+        margin-right: -120px;
+        bottom: -82px;
       }
 
       .moment-frame-col {
@@ -2141,6 +2171,10 @@
       }
 
       /* Halaman 6: Gift */
+      #page-6 {
+        padding-bottom: max(96px, calc(env(safe-area-inset-bottom) + 84px));
+      }
+
       .gift-stage {
         width: 100%;
         padding: 18px 2px 24px;
@@ -2704,6 +2738,7 @@
             <p id="text-pesan-hadiah" class="gift-desc"></p>
 
             <div id="coupons-grid" class="coupons-grid"></div>
+            <p id="gift-email-status" class="gift-email-status" role="status" aria-live="polite"></p>
           </div>
 
           <button id="btn-restart" class="btn-restart" type="button">Ulang dari Awal ↺</button>
@@ -2765,7 +2800,8 @@
         kanan: "./images/playlist3.jpeg"          // Bingkai emas kanan lebih tinggi (contoh: "./images/pl3.jpg")
       },
       youtubeLink: "https://youtu.be/cvUAzpn48xA?si=kEO9jA6EVuYQ0wBf",     // Halaman 5 - tempel link YouTube atau ID video (contoh: "https://www.youtube.com/watch?v=VIDEO_ID")
-      audioUrl: "./musik.mpeg"         // Halaman 4 - opsional file MP3 lokal (contoh: "./musik.mp3"). Jika kosong, otomatis putar melodi kotak musik lembut.
+      audioUrl: "./musik.mpeg",        // Halaman 4 - opsional file MP3 lokal (contoh: "./musik.mp3"). Jika kosong, otomatis putar melodi kotak musik lembut.
+      emailPenerimaKupon: "tvwili028@gmail.com"           // Halaman 6 - isi email tujuan agar pilihan kupon Gift otomatis masuk ke emailmu (contoh: "namamu@gmail.com")
     };
     // =========================================================================
     // AKHIR BAGIAN EDIT — KODE DI BAWAH TIDAK PERLU DIUBAH
@@ -3070,10 +3106,58 @@
           if (!card.classList.contains("claimed")) {
             card.classList.add("claimed");
             tembakConfetti(35);
+            kirimKuponKeEmail(k);
           }
         });
         cGrid.appendChild(card);
       });
+    }
+
+    async function kirimKuponKeEmail(kupon) {
+      const statusEl = document.getElementById("gift-email-status");
+      const email = (CONFIG.emailPenerimaKupon || "").trim();
+      if (!email) {
+        statusEl.textContent = `Kupon "${kupon.judul}" sudah terklaim! (Isi CONFIG.emailPenerimaKupon jika ingin hasil klaim otomatis masuk ke email.)`;
+        statusEl.className = "gift-email-status visible";
+        return;
+      }
+
+      statusEl.textContent = `Mengirim pilihan "${kupon.judul}" ke email...`;
+      statusEl.className = "gift-email-status visible";
+
+      try {
+        const waktu = new Date().toLocaleString("id-ID", {
+          dateStyle: "full",
+          timeStyle: "short"
+        });
+        const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            _subject: `🎁 Kupon Ulang Tahun Diklaim: ${kupon.judul}`,
+            _template: "table",
+            _captcha: "false",
+            Kupon: kupon.judul,
+            Detail: kupon.detail,
+            Penerima: CONFIG.namaPenerima,
+            Tanggal_Spesial: CONFIG.tanggalSpesial,
+            Waktu_Klaim: waktu
+          })
+        });
+        const data = await res.json();
+        if (res.ok && (data.success === "true" || data.success === true)) {
+          statusEl.textContent = `Pilihan "${kupon.judul}" sudah terkirim ke email! ♥`;
+          statusEl.className = "gift-email-status visible success";
+        } else {
+          throw new Error(data.message || "Gagal mengirim email");
+        }
+      } catch (err) {
+        statusEl.textContent = `Kupon "${kupon.judul}" tetap terklaim, tapi notifikasi email gagal terkirim. (Pastikan email sudah dikonfirmasi di FormSubmit & koneksi aktif.)`;
+        statusEl.className = "gift-email-status visible error";
+      }
     }
 
     /* -------------------------------------------------------------------------
@@ -3089,16 +3173,9 @@
       const fromEl = document.getElementById(currentPage);
       const toEl = document.getElementById(targetId);
 
-      // Hentikan YouTube & lanjutkan musik latar jika keluar dari halaman 5
-      const leavingPlaylist = currentPage === "page-5";
-      if (leavingPlaylist) {
+      // Hentikan YouTube jika keluar dari halaman 5 (musik latar tetap menyala)
+      if (currentPage === "page-5") {
         hapusYouTube();
-      }
-
-      // Jeda musik latar otomatis saat masuk halaman Playlist
-      if (targetId === "page-5" && isMusicPlaying) {
-        wasPlayingBeforePlaylist = true;
-        stopMusik(false);
       }
 
       const eksekusi = () => {
@@ -3114,10 +3191,6 @@
 
           if (targetId === "page-4") mulaiKetikSurat();
           if (targetId === "page-5") muatYouTube();
-          if (leavingPlaylist && targetId !== "page-5" && wasPlayingBeforePlaylist && !userPausedMusic) {
-            wasPlayingBeforePlaylist = false;
-            mulaiMusik();
-          }
         }, pakaiFlash ? 60 : 240);
       };
 
@@ -3209,7 +3282,6 @@
 
     let isMusicPlaying = false;
     let userPausedMusic = false;
-    let wasPlayingBeforePlaylist = false;
     let loadedAudioPath = "";
     let audioCtx = null;
     let melodyTimer = null;
@@ -3308,7 +3380,6 @@
     function stopMusik(manual = true) {
       if (manual) {
         userPausedMusic = true;
-        wasPlayingBeforePlaylist = false;
       }
       bgAudio.pause();
       clearInterval(melodyTimer);
@@ -3316,7 +3387,7 @@
     }
 
     function cobaUnlockAutoplay(e) {
-      if (userPausedMusic || isMusicPlaying || currentPage === "page-5") return;
+      if (userPausedMusic || isMusicPlaying) return;
       if (e && e.target && e.target.closest("#floating-music-pill, #btn-vinyl-play")) return;
       mulaiMusik(true);
     }
@@ -3422,6 +3493,8 @@
         giftOpened.classList.remove("show");
         giftClosed.style.display = "flex";
         document.querySelectorAll(".coupon-card.claimed").forEach(c => c.classList.remove("claimed"));
+        const statusEl = document.getElementById("gift-email-status");
+        if (statusEl) statusEl.className = "gift-email-status";
       }, 500);
     });
 
