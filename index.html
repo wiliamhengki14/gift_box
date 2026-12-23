@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Happy Birthday Surprise</title>
 
   <!-- Google Fonts: Kaligrafi elegan & teks bersih -->
@@ -40,12 +41,13 @@
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       font-family: var(--font-sans);
       color: #ffffff;
       background: linear-gradient(90deg, var(--bg-left) 0%, var(--bg-mid) 52%, var(--bg-right) 100%);
-      background-attachment: fixed;
       user-select: none;
+      -webkit-text-size-adjust: 100%;
     }
 
     img {
@@ -63,6 +65,7 @@
       border: none;
       background: none;
       outline: none;
+      touch-action: manipulation;
     }
 
     /* =========================================================================
@@ -126,6 +129,7 @@
       align-items: center;
       justify-content: center;
       padding: 24px 20px;
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
       opacity: 0;
       visibility: hidden;
       transform: scale(0.96);
@@ -134,6 +138,7 @@
                   visibility 0.55s;
       overflow-y: auto;
       overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
 
@@ -167,8 +172,8 @@
     /* Tombol BACK Hijau Neon Khas Video */
     .btn-back-neon {
       position: fixed;
-      top: 22px;
-      right: 26px;
+      top: max(18px, env(safe-area-inset-top));
+      right: max(20px, env(safe-area-inset-right));
       z-index: 120;
       display: inline-flex;
       align-items: center;
@@ -519,7 +524,8 @@
     .p1-heart-mask {
       width: 100%;
       height: 100%;
-      clip-path: path('M107.5 186 C107.5 186 12 126 12 62 C12 28 38 6 68 6 C86 6 101 16 107.5 30 C114 16 129 6 147 6 C177 6 203 28 203 62 C203 126 107.5 186 107.5 186 Z');
+      clip-path: url(#heart-clip);
+      -webkit-clip-path: url(#heart-clip);
       background: #ff85d4;
       overflow: hidden;
     }
@@ -1212,19 +1218,42 @@
       font-size: 0.82rem;
     }
 
+    .yt-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
     .yt-open-link {
       align-self: flex-start;
       font-size: 0.82rem;
-      color: rgba(255, 230, 248, 0.9);
+      color: rgba(255, 230, 248, 0.92);
       text-decoration: none;
-      padding: 4px 10px;
+      padding: 6px 13px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 200, 240, 0.25);
       transition: background 0.2s ease;
     }
 
     .yt-open-link:hover {
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .yt-helper-note {
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: rgba(255, 224, 245, 0.86);
+      background: rgba(25, 0, 20, 0.45);
+      border: 1px solid rgba(255, 190, 235, 0.25);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: none;
+    }
+
+    .yt-helper-note.visible {
+      display: block;
     }
 
     .retro-appliances {
@@ -1563,19 +1592,20 @@
     .lb-prev { left: 18px; top: 50%; transform: translateY(-50%); }
     .lb-next { right: 18px; top: 50%; transform: translateY(-50%); }
 
-    /* Pil Musik Mengambang (Hanya muncul saat musik diputar) */
+    /* Pil Musik Mengambang (Play / Pause) */
     #floating-music-pill {
       position: fixed;
-      bottom: 18px;
-      left: 18px;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: max(16px, env(safe-area-inset-left));
       z-index: 200;
       display: none;
       align-items: center;
       gap: 8px;
       padding: 8px 15px;
       border-radius: 999px;
-      background: rgba(20, 0, 16, 0.72);
+      background: rgba(20, 0, 16, 0.76);
       backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 190, 235, 0.45);
       color: #ffffff;
       font-size: 0.78rem;
@@ -1586,6 +1616,12 @@
 
     #floating-music-pill.visible {
       display: inline-flex;
+    }
+
+    #floating-music-pill.paused .eq-bars span {
+      animation: none;
+      height: 4px;
+      opacity: 0.65;
     }
 
     #floating-music-pill:hover {
@@ -1700,10 +1736,28 @@
     /* =========================================================================
        13. RESPONSIVE (TABLET & HP PORTRAIT)
        ========================================================================= */
+    @media (hover: none) {
+      .envelope-closed-wrap:hover,
+      .menu-item:hover .menu-icon-wrap,
+      .polaroid-card:hover,
+      .gold-frame:hover,
+      .gift-big-btn:hover {
+        transform: none;
+      }
+      .menu-item:hover .menu-icon-wrap {
+        transform: scale(1) translateY(0) !important;
+      }
+      .polaroid-card:hover {
+        transform: rotate(var(--rot, 0deg)) translateY(var(--ty, 0px)) scale(1) !important;
+      }
+    }
+
     @media (max-width: 900px) {
       .p1-stage {
         transform: scale(0.76);
-        height: 360px;
+        transform-origin: center center;
+        flex-shrink: 0;
+        height: 410px;
       }
 
       .menu-grid {
@@ -1717,85 +1771,474 @@
       }
 
       .polaroid-grid {
-        grid-template-columns: repeat(2, minmax(135px, 175px));
+        grid-template-columns: repeat(2, minmax(140px, 190px));
         gap: 18px 14px;
       }
 
       .moment-stage {
         flex-direction: column;
-        padding-top: 76px;
-        padding-bottom: 110px;
-        gap: 78px;
+        padding: 76px 20px 96px;
+        gap: 118px;
       }
 
       .letter-column {
         transform: rotate(-1.5deg);
         width: 100%;
+        max-width: 480px;
       }
 
-      .moment-rose-left { left: -26px; width: 84px; }
-      .moment-camera-deco { right: -10px; bottom: -108px; width: 108px; }
-      .vinyl-player-wrap { right: auto; left: 50%; transform: translateX(-75%) rotate(1.5deg); width: 146px; height: 146px; bottom: -82px; }
+      .moment-rose-left { left: -18px; top: 38px; width: 78px; }
+      .moment-rose-right { right: -22px; top: -18px; width: 82px; }
+      .vinyl-player-wrap {
+        left: 50%;
+        right: auto;
+        margin-left: -116px;
+        bottom: -82px;
+        transform: rotate(1.5deg);
+        width: 138px;
+        height: 138px;
+      }
+      .moment-camera-deco {
+        right: 50%;
+        margin-right: -134px;
+        bottom: -68px;
+        width: 108px;
+      }
 
       .playlist-stage {
         flex-direction: column;
-        padding-top: 78px;
-        padding-bottom: 50px;
+        padding: 76px 18px 72px;
+        gap: 30px;
+      }
+
+      .playlist-left {
+        width: 100%;
+        max-width: 520px;
       }
 
       .playlist-right {
         width: 100%;
         max-width: 340px;
-        height: 330px;
+        height: 310px;
+        margin: 0 auto;
       }
 
-      .pl-frame-1 { width: 145px; height: 165px; }
-      .pl-frame-2 { width: 125px; height: 142px; bottom: 10px; }
-      .pl-frame-3 { width: 152px; height: 205px; top: 44px; }
-      .neon-music-staff { width: 290px; left: -12px; }
+      .pl-frame-1 { width: 44%; height: 50%; top: 0; left: 2%; padding: 8px; }
+      .pl-frame-2 { width: 37%; height: 43%; bottom: 8px; left: 8%; padding: 7px; }
+      .pl-frame-3 { width: 47%; height: 66%; top: 36px; right: 2%; padding: 9px; }
+      .neon-music-staff { width: 106%; left: -3%; bottom: -16px; }
 
       .coupons-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 600px) {
       .btn-back-neon {
-        top: 14px;
-        right: 14px;
+        top: max(14px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
         padding: 7px 16px;
         font-size: 0.78rem;
       }
 
-      .p1-stage {
-        transform: scale(0.5);
-        width: 760px;
-        height: 270px;
-        margin-top: 0;
-      }
-
       .page {
         justify-content: flex-start;
-        padding-top: 64px;
+        padding: 66px 14px max(78px, calc(env(safe-area-inset-bottom) + 64px));
       }
 
       #page-0, #page-1, #page-2 {
         justify-content: center;
-        padding-top: 24px;
+        padding: 20px 14px max(74px, calc(env(safe-area-inset-bottom) + 60px));
       }
 
-      .letter-paper {
-        padding: 28px 24px 48px;
+      /* Halaman 0: Press the Envelope */
+      #page-0 .title-script {
+        font-size: clamp(2.55rem, 11vw, 3.6rem);
+        margin-bottom: 26px;
+      }
+
+      .envelope-closed-wrap {
+        width: min(320px, 84vw);
+      }
+
+      .wax-seal {
+        width: 58px;
+        height: 58px;
+      }
+
+      .wax-seal svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .tap-hint {
+        font-size: 1.3rem;
+        margin-top: 24px;
+      }
+
+      /* Halaman 1: Native Mobile Collage (tanpa shrink kecil) */
+      .p1-stage {
+        transform: none;
+        width: 100%;
+        max-width: 370px;
+        height: 410px;
+        min-height: 0;
+        margin: 0 auto;
+      }
+
+      .p1-heart-wrap {
+        left: 6px;
+        top: 10px;
+        width: 146px;
+        height: 134px;
+      }
+
+      .p1-strip-right {
+        right: 6px;
+        top: 2px;
+        width: 88px;
+        padding: 5px 5px 10px;
+        gap: 5px;
+      }
+
+      #page-1.active .p1-strip-right {
+        transform: translateY(0) rotate(9deg);
+      }
+
+      .open-envelope-box {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        width: min(270px, 78vw);
+        height: 168px;
+        margin-top: 0;
+      }
+
+      .open-env-flap-up {
+        top: -92px;
+        height: 94px;
+      }
+
+      .birthday-card-torn {
+        width: 90%;
+        height: 186px;
+        bottom: 42px;
+        padding: 14px 12px 36px;
+      }
+
+      .hbd-card-title {
+        font-size: 2.35rem;
+      }
+
+      .hbd-card-date {
+        font-size: 0.72rem;
+        margin-top: 8px;
+        letter-spacing: 2px;
+      }
+
+      .open-env-seal {
+        bottom: 52px;
+        transform: translateX(-50%) scale(0.68);
+      }
+
+      .p1-polaroid-left {
+        left: 2px;
+        bottom: 0;
+        width: 92px;
+        padding: 5px 5px 16px;
+        z-index: 8;
+      }
+
+      #page-1.active .p1-polaroid-left {
+        transform: translateY(0) rotate(-13deg);
+      }
+
+      .p1-butterfly {
+        left: 34%;
+        top: 23%;
+        bottom: auto;
+        width: 60px;
+      }
+
+      .p1-rose-left {
+        left: 42%;
+        top: 2%;
+        width: 48px;
+      }
+
+      .p1-rose-right {
+        right: 24%;
+        top: 16%;
+        width: 56px;
+      }
+
+      .p1-frangipani {
+        right: 2px;
+        bottom: 4px;
+        width: 54px;
+      }
+
+      .btn-tap-surprise {
+        margin-top: 12px;
+        font-size: 0.9rem;
+        letter-spacing: 2.5px;
+      }
+
+      /* Halaman 2: Menu 2x2 pas di layar HP */
+      #page-2 .title-script {
+        font-size: clamp(2.45rem, 10.5vw, 3.3rem);
+        margin-bottom: 22px;
+      }
+
+      .menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px 8px;
+        width: min(350px, 94vw);
+      }
+
+      .menu-item {
+        padding: 8px 4px;
+      }
+
+      .menu-icon-wrap {
+        width: 100px;
+        height: 100px;
+      }
+
+      .starburst-flare {
+        width: 142px;
+        height: 142px;
+      }
+
+      .menu-halo {
+        width: 108px;
+        height: 108px;
+      }
+
+      .menu-label {
+        font-size: 1.65rem;
+        margin-top: 8px;
+      }
+
+      /* Halaman 3: Galeri Polaroid */
+      .gallery-stage {
+        width: 100%;
+        padding: 12px 2px 30px;
+      }
+
+      .polaroid-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 12px;
+        width: 100%;
+        max-width: 380px;
+      }
+
+      .polaroid-card {
+        padding: 7px 7px 26px;
+      }
+
+      .polaroid-caption {
+        font-size: 0.8rem;
+        bottom: 5px;
       }
 
       .sticker {
-        transform: scale(0.72);
+        transform: scale(0.65);
       }
 
       .st-pair-hearts-top, .st-red-heart { display: none; }
-      .retro-appliances { justify-content: center; }
-      .retro-radio-svg { width: 120px; }
-      .retro-tv-svg { width: 108px; }
+      .st-blur-heart { top: 2%; left: -24px; }
+      .st-whale { top: 40%; right: -32px; }
+      .st-saturn { bottom: -16px; left: -18px; }
+      .st-planet { bottom: -14px; right: -16px; }
+      .st-pair-hearts-bot { bottom: -22px; left: 36%; }
+
+      /* Halaman 4: Surat + Vinyl + Bingkai Emas */
+      .moment-stage {
+        width: 100%;
+        padding: 12px 6px 36px;
+        gap: 112px;
+      }
+
+      .letter-recipient {
+        font-size: 2.5rem;
+        margin-left: 8px;
+      }
+
+      .letter-paper {
+        padding: 24px 20px 52px;
+        min-height: 220px;
+      }
+
+      .letter-text {
+        font-size: 0.92rem;
+        line-height: 1.7;
+        text-align: left;
+      }
+
+      .letter-tap-note {
+        right: 18px;
+        bottom: 12px;
+        font-size: 0.68rem;
+      }
+
+      .moment-rose-left { left: -12px; top: 34px; width: 64px; }
+      .moment-rose-right { right: -16px; top: -16px; width: 68px; }
+
+      .vinyl-player-wrap {
+        width: 128px;
+        height: 128px;
+        margin-left: -112px;
+        bottom: -78px;
+      }
+
+      .vinyl-controls {
+        width: 64px;
+        height: 64px;
+        gap: 4px;
+      }
+
+      .vinyl-label-text {
+        font-size: 0.56rem;
+        bottom: 16px;
+      }
+
+      .moment-camera-deco {
+        width: 98px;
+        margin-right: -122px;
+        bottom: -64px;
+      }
+
+      .moment-frame-col {
+        width: min(260px, 74vw);
+        transform: rotate(2.5deg);
+      }
+
+      /* Halaman 5: Playlist */
+      .playlist-stage {
+        width: 100%;
+        padding: 10px 2px 30px;
+        gap: 24px;
+      }
+
+      .yt-box {
+        border-radius: 12px;
+      }
+
+      .retro-appliances {
+        justify-content: center;
+        gap: 18px;
+        padding-left: 0;
+      }
+
+      .retro-radio-svg { width: 112px; }
+      .retro-tv-svg { width: 102px; }
+
+      .playlist-right {
+        max-width: 320px;
+        height: 280px;
+      }
+
+      /* Halaman 6: Gift */
+      .gift-stage {
+        width: 100%;
+        padding: 18px 2px 24px;
+      }
+
+      .gift-closed-view {
+        margin-top: 12vh;
+      }
+
+      .gift-big-btn {
+        width: min(200px, 56vw);
+        height: min(200px, 56vw);
+      }
+
+      .gift-glass-card {
+        padding: 22px 16px;
+        border-radius: 20px;
+      }
+
+      .gift-title {
+        font-size: 2.3rem;
+      }
+
+      .cake-svg {
+        width: 86px;
+      }
+
+      /* Lightbox: tombol panah di bawah agar tidak menutupi foto */
+      #lightbox {
+        padding: 18px 14px 86px;
+      }
+
+      .lb-content,
+      .lb-content img {
+        max-width: 92vw;
+        max-height: 66vh;
+      }
+
+      .lb-close {
+        top: max(14px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
+        width: 40px;
+        height: 40px;
+      }
+
+      .lb-nav {
+        top: auto;
+        bottom: max(22px, env(safe-area-inset-bottom));
+        transform: none;
+        width: 42px;
+        height: 42px;
+      }
+
+      .lb-prev { left: calc(50% - 62px); }
+      .lb-next { right: calc(50% - 62px); }
+
+      /* Floating Music Pill */
+      #floating-music-pill {
+        bottom: max(12px, env(safe-area-inset-bottom));
+        left: max(12px, env(safe-area-inset-left));
+        padding: 7px 12px;
+        font-size: 0.72rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .p1-stage {
+        height: 390px;
+      }
+
+      .p1-heart-wrap {
+        width: 132px;
+        height: 122px;
+      }
+
+      .p1-strip-right {
+        width: 80px;
+      }
+
+      .open-envelope-box {
+        width: 248px;
+        height: 156px;
+      }
+
+      .p1-polaroid-left {
+        width: 84px;
+      }
+    }
+
+    @media (max-height: 680px) and (max-width: 600px) {
+      #page-1 {
+        justify-content: flex-start;
+        padding-top: 16px;
+      }
+
+      .p1-stage {
+        height: 375px;
+      }
     }
   </style>
 </head>
@@ -1808,13 +2251,24 @@
   <!-- Kilatan Kamera Putih -->
   <div id="camera-flash"></div>
 
-  <!-- Audio Lokal (Opsional jika CONFIG.audioUrl diisi) -->
-  <audio id="bg-audio" loop preload="auto"></audio>
+  <!-- SVG ClipPath Hati Responsif (otomatis ikut ukuran layar) -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <clipPath id="heart-clip" clipPathUnits="objectBoundingBox">
+        <path d="M0.5,0.94 C0.5,0.94 0.056,0.636 0.056,0.313 C0.056,0.141 0.177,0.03 0.316,0.03 C0.4,0.03 0.47,0.081 0.5,0.152 C0.53,0.081 0.6,0.03 0.684,0.03 C0.823,0.03 0.944,0.141 0.944,0.313 C0.944,0.636 0.5,0.94 0.5,0.94 Z"/>
+      </clipPath>
+    </defs>
+  </svg>
 
-  <!-- Tombol Musik Mengambang (muncul hanya saat musik diputar) -->
-  <button id="floating-music-pill" type="button" aria-label="Jeda musik">
+  <!-- Audio Lokal (Otomatis dicoba putar saat halaman terbuka) -->
+  <audio id="bg-audio" autoplay loop preload="auto" playsinline>
+    <source src="./musik.mpeg" type="audio/mpeg" />
+  </audio>
+
+  <!-- Tombol Musik Mengambang -->
+  <button id="floating-music-pill" type="button" aria-label="Putar atau jeda musik">
     <span class="eq-bars"><span></span><span></span><span></span></span>
-    <span>Jeda Musik</span>
+    <span id="floating-music-text">Jeda Musik</span>
   </button>
 
   <!-- Kontainer Utama Aplikasi -->
@@ -2137,7 +2591,10 @@
         <!-- Kiri: YouTube & Radio/TV -->
         <div class="playlist-left">
           <div id="yt-container" class="yt-box"></div>
-          <a id="yt-open-link" class="yt-open-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Buka di YouTube ↗</a>
+          <div class="yt-actions-row">
+            <a id="yt-open-link" class="yt-open-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Buka di YouTube ↗</a>
+          </div>
+          <p id="yt-helper-note" class="yt-helper-note"></p>
 
           <div class="retro-appliances">
             <!-- Boombox / Radio Retro -->
@@ -2307,7 +2764,7 @@
         bawahKiri: "./images/playlist2.jpeg",     // Bingkai emas kiri bawah (contoh: "./images/pl2.jpg")
         kanan: "./images/playlist3.jpeg"          // Bingkai emas kanan lebih tinggi (contoh: "./images/pl3.jpg")
       },
-      youtubeLink: "https://youtu.be/-BjZmE2gtdo?si=W-s6hiayjQ4pLkla",     // Halaman 5 - tempel link YouTube atau ID video (contoh: "https://www.youtube.com/watch?v=VIDEO_ID")
+      youtubeLink: "https://youtu.be/cvUAzpn48xA?si=kEO9jA6EVuYQ0wBf",     // Halaman 5 - tempel link YouTube atau ID video (contoh: "https://www.youtube.com/watch?v=VIDEO_ID")
       audioUrl: "./musik.mpeg"         // Halaman 4 - opsional file MP3 lokal (contoh: "./musik.mp3"). Jika kosong, otomatis putar melodi kotak musik lembut.
     };
     // =========================================================================
@@ -2632,14 +3089,16 @@
       const fromEl = document.getElementById(currentPage);
       const toEl = document.getElementById(targetId);
 
-      // Hentikan YouTube jika keluar dari halaman 5
-      if (currentPage === "page-5") {
+      // Hentikan YouTube & lanjutkan musik latar jika keluar dari halaman 5
+      const leavingPlaylist = currentPage === "page-5";
+      if (leavingPlaylist) {
         hapusYouTube();
       }
 
       // Jeda musik latar otomatis saat masuk halaman Playlist
       if (targetId === "page-5" && isMusicPlaying) {
-        stopMusik();
+        wasPlayingBeforePlaylist = true;
+        stopMusik(false);
       }
 
       const eksekusi = () => {
@@ -2655,6 +3114,10 @@
 
           if (targetId === "page-4") mulaiKetikSurat();
           if (targetId === "page-5") muatYouTube();
+          if (leavingPlaylist && targetId !== "page-5" && wasPlayingBeforePlaylist && !userPausedMusic) {
+            wasPlayingBeforePlaylist = false;
+            mulaiMusik();
+          }
         }, pakaiFlash ? 60 : 240);
       };
 
@@ -2736,14 +3199,18 @@
     });
 
     /* -------------------------------------------------------------------------
-       6. PEMUTAR MUSIK (MP3 LOKAL ATAU KOTAK MUSIK WEB AUDIO API)
+       6. PEMUTAR MUSIK (AUTOPLAY MP3 LOKAL / KOTAK MUSIK WEB AUDIO API)
        ------------------------------------------------------------------------- */
     const bgAudio = document.getElementById("bg-audio");
     const vinylPlayer = document.getElementById("vinyl-player");
     const btnVinylPlay = document.getElementById("btn-vinyl-play");
     const floatingPill = document.getElementById("floating-music-pill");
+    const floatingPillText = document.getElementById("floating-music-text");
 
     let isMusicPlaying = false;
+    let userPausedMusic = false;
+    let wasPlayingBeforePlaylist = false;
+    let loadedAudioPath = "";
     let audioCtx = null;
     let melodyTimer = null;
     let noteIndex = 0;
@@ -2755,6 +3222,28 @@
       261.63, 261.63, 523.25, 440.00, 349.23, 329.63, 293.66, 0,
       466.16, 466.16, 440.00, 349.23, 392.00, 349.23, 0
     ];
+
+    function siapkanSumberAudio() {
+      const targetUrl = (CONFIG.audioUrl || "").trim();
+      if (!targetUrl) return false;
+      if (loadedAudioPath !== targetUrl) {
+        bgAudio.src = targetUrl;
+        bgAudio.load();
+        loadedAudioPath = targetUrl;
+      }
+      bgAudio.loop = true;
+      return true;
+    }
+
+    function updateUiMusik(playing, statusText) {
+      isMusicPlaying = playing;
+      vinylPlayer.classList.toggle("playing", playing);
+      btnVinylPlay.textContent = playing ? "⏸" : "▶";
+      floatingPill.classList.add("visible");
+      floatingPill.classList.toggle("paused", !playing);
+      floatingPillText.textContent = statusText || (playing ? "Jeda Musik" : "Putar Musik");
+      floatingPill.setAttribute("aria-label", playing ? "Jeda musik" : "Putar musik");
+    }
 
     function bunyikanNada(freq) {
       if (!audioCtx || freq <= 0) return;
@@ -2772,49 +3261,97 @@
       osc.stop(now + 0.7);
     }
 
-    function mulaiMusik() {
-      if (CONFIG.audioUrl && CONFIG.audioUrl.trim() !== "") {
-        if (!bgAudio.src || !bgAudio.src.includes(CONFIG.audioUrl.trim())) {
-          bgAudio.src = CONFIG.audioUrl.trim();
-        }
-        bgAudio.play().catch(() => {});
-      } else {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        clearInterval(melodyTimer);
-        bunyikanNada(melodiHBD[noteIndex]);
-        noteIndex = (noteIndex + 1) % melodiHBD.length;
-        melodyTimer = setInterval(() => {
-          bunyikanNada(melodiHBD[noteIndex]);
-          noteIndex = (noteIndex + 1) % melodiHBD.length;
-        }, 420);
+    function mulaiMusik(isAutoAttempt = false) {
+      if (!isAutoAttempt) {
+        userPausedMusic = false;
       }
 
-      isMusicPlaying = true;
-      vinylPlayer.classList.add("playing");
-      btnVinylPlay.textContent = "⏸";
-      floatingPill.classList.add("visible");
+      if (siapkanSumberAudio()) {
+        const playPromise = bgAudio.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              updateUiMusik(true, "Jeda Musik");
+              hapusListenerAutoplay();
+            })
+            .catch(() => {
+              // Browser memblokir autoplay sebelum ada sentuhan/klik pengguna
+              updateUiMusik(false, "Putar Musik");
+            });
+        } else {
+          updateUiMusik(true, "Jeda Musik");
+          hapusListenerAutoplay();
+        }
+      } else {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          if (audioCtx.state === "running") {
+            clearInterval(melodyTimer);
+            bunyikanNada(melodiHBD[noteIndex]);
+            noteIndex = (noteIndex + 1) % melodiHBD.length;
+            melodyTimer = setInterval(() => {
+              bunyikanNada(melodiHBD[noteIndex]);
+              noteIndex = (noteIndex + 1) % melodiHBD.length;
+            }, 420);
+            updateUiMusik(true, "Jeda Musik");
+            hapusListenerAutoplay();
+          } else {
+            updateUiMusik(false, "Putar Musik");
+          }
+        } catch (e) {
+          updateUiMusik(false, "Putar Musik");
+        }
+      }
     }
 
-    function stopMusik() {
+    function stopMusik(manual = true) {
+      if (manual) {
+        userPausedMusic = true;
+        wasPlayingBeforePlaylist = false;
+      }
       bgAudio.pause();
       clearInterval(melodyTimer);
-      isMusicPlaying = false;
-      vinylPlayer.classList.remove("playing");
-      btnVinylPlay.textContent = "▶";
-      floatingPill.classList.remove("visible");
+      updateUiMusik(false, "Putar Musik");
     }
 
-    btnVinylPlay.addEventListener("click", () => isMusicPlaying ? stopMusik() : mulaiMusik());
-    floatingPill.addEventListener("click", stopMusik);
+    function cobaUnlockAutoplay(e) {
+      if (userPausedMusic || isMusicPlaying || currentPage === "page-5") return;
+      if (e && e.target && e.target.closest("#floating-music-pill, #btn-vinyl-play")) return;
+      mulaiMusik(true);
+    }
+
+    function pasangListenerAutoplay() {
+      ["pointerdown", "touchstart", "click", "keydown"].forEach(evt => {
+        document.addEventListener(evt, cobaUnlockAutoplay, { passive: true });
+      });
+    }
+
+    function hapusListenerAutoplay() {
+      ["pointerdown", "touchstart", "click", "keydown"].forEach(evt => {
+        document.removeEventListener(evt, cobaUnlockAutoplay);
+      });
+    }
+
+    // Sinkronkan status UI bila audio dijeda/diputar oleh sistem HP (misal lockscreen / headset)
+    bgAudio.addEventListener("play", () => updateUiMusik(true, "Jeda Musik"));
+    bgAudio.addEventListener("pause", () => {
+      if (isMusicPlaying) updateUiMusik(false, "Putar Musik");
+    });
+
+    btnVinylPlay.addEventListener("click", () => isMusicPlaying ? stopMusik(true) : mulaiMusik(false));
+    floatingPill.addEventListener("click", () => isMusicPlaying ? stopMusik(true) : mulaiMusik(false));
     document.getElementById("btn-vinyl-prev").addEventListener("click", () => {
       noteIndex = 0;
-      if (bgAudio.src) bgAudio.currentTime = 0;
-      if (!isMusicPlaying) mulaiMusik();
+      if (loadedAudioPath) bgAudio.currentTime = 0;
+      if (!isMusicPlaying) mulaiMusik(false);
     });
     document.getElementById("btn-vinyl-next").addEventListener("click", () => {
       noteIndex = (noteIndex + 7) % melodiHBD.length;
-      if (!isMusicPlaying) mulaiMusik();
+      if (loadedAudioPath && bgAudio.duration) {
+        bgAudio.currentTime = (bgAudio.currentTime + 15) % bgAudio.duration;
+      }
+      if (!isMusicPlaying) mulaiMusik(false);
     });
 
     /* -------------------------------------------------------------------------
@@ -2824,19 +3361,28 @@
       if (!input) return null;
       const str = input.trim();
       if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
-      const match = str.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      const match = str.match(/(?:(?:music\.)?youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
       return match ? match[1] : null;
     }
 
     function muatYouTube() {
       const container = document.getElementById("yt-container");
       const openLink = document.getElementById("yt-open-link");
+      const helperNote = document.getElementById("yt-helper-note");
       const id = ambilIdYouTube(CONFIG.youtubeLink);
 
       if (id) {
-        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?rel=0" title="YouTube Playlist" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?rel=0&playsinline=1" title="YouTube Playlist" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
         openLink.href = `https://www.youtube.com/watch?v=${id}`;
         openLink.style.display = "inline-block";
+
+        if (window.location.protocol === "file:") {
+          helperNote.textContent = "Catatan: File dibuka langsung (file://), sehingga YouTube dapat memblokir embed dan menampilkan 'Video ini tidak tersedia'. Jalankan lewat Live Server / hosting (http/https), atau gunakan tombol 'Buka di YouTube'.";
+          helperNote.classList.add("visible");
+        } else {
+          // helperNote.textContent = "Jika muncul 'Video ini tidak tersedia', biasanya pemilik lagu membatasi fitur embed untuk MV resmi. Kamu bisa ganti link di CONFIG.youtubeLink ke versi lyric/audio.";
+          helperNote.classList.add("visible");
+        }
       } else {
         container.innerHTML = `
           <div class="yt-placeholder">
@@ -2844,6 +3390,7 @@
             <p>Tempel link YouTube lagu favorit kalian di <code>CONFIG.youtubeLink</code> pada kode <code>index.html</code>.</p>
           </div>`;
         openLink.style.display = "none";
+        helperNote.classList.remove("visible");
       }
     }
 
@@ -2975,6 +3522,20 @@
       if (e.key === "ArrowRight") document.getElementById("lb-next").click();
     });
 
+    // Dukungan geser (swipe) kiri/kanan di Lightbox untuk HP
+    let lbTouchStartX = 0;
+    lb.addEventListener("touchstart", e => {
+      if (e.touches && e.touches[0]) lbTouchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    lb.addEventListener("touchend", e => {
+      if (!lb.classList.contains("open") || !e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - lbTouchStartX;
+      if (Math.abs(dx) > 45) {
+        if (dx < 0) document.getElementById("lb-next").click();
+        else document.getElementById("lb-prev").click();
+      }
+    }, { passive: true });
+
     /* -------------------------------------------------------------------------
        10. PARTIKEL SPARKLE LATAR BELAKANG
        ------------------------------------------------------------------------- */
@@ -3025,6 +3586,11 @@
       initSparkles();
       animasiSparkles();
       renderKonten();
+
+      // Siapkan & langsung coba putar musik saat web terbuka
+      siapkanSumberAudio();
+      pasangListenerAutoplay();
+      mulaiMusik(true);
     };
   </script>
 </body>
